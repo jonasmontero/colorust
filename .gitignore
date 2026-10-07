@@ -1,13 +1,13 @@
 # Rust
 target/
 core/target/
-
 **/*.rs.bk
 Cargo.lock
 
 # WebAssembly
 /wasm/pkg/
-/wasm/target/
+/wasm/pkg-node/
+/web/public/wasm/
 
 # Node & Dependencies
 node_modules/

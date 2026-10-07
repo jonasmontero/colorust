@@ -1,5 +1,5 @@
 use crate::palette::DesignSystemTokens;
-use serde_json::{json, Value};
+use serde_json::json;
 
 pub enum ExportFormat {
     Css,

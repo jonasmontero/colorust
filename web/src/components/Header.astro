@@ -1,11 +1,17 @@
 ---
-const currentPath = Astro.url.pathname;
+// Links are built from the configured base so the app also works when it is
+// served from a subpath instead of the root of a domain.
+const base = import.meta.env.BASE_URL.replace(/\/+$/, "");
+const home = `${base}/`;
+const auditor = `${base}/auditor/`;
+const tokens = `${base}/tokens/`;
+const here = Astro.url.pathname.replace(/\/+$/, "");
 ---
 
 <header class="studio-header">
   <div class="container header-container">
     <div class="brand-group">
-      <a href="/" class="brand-link">
+      <a href={home} class="brand-link">
         <div class="brand-icon">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="10"></circle>
@@ -20,9 +26,9 @@ const currentPath = Astro.url.pathname;
     </div>
 
     <nav class="nav-links">
-      <a href="/" class={`nav-item ${currentPath === '/' ? 'active' : ''}`}>Studio</a>
-      <a href="/auditor" class={`nav-item ${currentPath === '/auditor' ? 'active' : ''}`}>Contrast Auditor</a>
-      <a href="/tokens" class={`nav-item ${currentPath === '/tokens' ? 'active' : ''}`}>Token Exporter</a>
+      <a href={home} class={`nav-item ${here === base ? 'active' : ''}`}>Studio</a>
+      <a href={auditor} class={`nav-item ${here === `${base}/auditor` ? 'active' : ''}`}>Contrast Auditor</a>
+      <a href={tokens} class={`nav-item ${here === `${base}/tokens` ? 'active' : ''}`}>Token Exporter</a>
     </nav>
 
     <div class="header-actions">
@@ -54,16 +60,10 @@ const currentPath = Astro.url.pathname;
   </div>
 </header>
 
-<script is:inline>
+<script>
   (function() {
-    function getStoredTheme() {
-      try {
-        const stored = localStorage.getItem('colorust-app-theme');
-        if (stored) return stored;
-      } catch {}
-      return 'dark';
-    }
-
+    // The theme is already on the document: public/theme-boot.js set it before
+    // the first paint. This only wires the control that changes it.
     function applyTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
       try {
@@ -76,10 +76,7 @@ const currentPath = Astro.url.pathname;
       window.dispatchEvent(new CustomEvent('colorust-theme-changed', { detail: { theme } }));
     }
 
-    const currentTheme = getStoredTheme();
-    applyTheme(currentTheme);
-
-    window.addEventListener('DOMContentLoaded', () => {
+    const start = () => {
       const toggleBtn = document.getElementById('theme-toggle-btn');
       const label = document.getElementById('theme-toggle-label');
       if (label) {
@@ -91,7 +88,14 @@ const currentPath = Astro.url.pathname;
         const nextTheme = activeTheme === 'light' ? 'dark' : 'light';
         applyTheme(nextTheme);
       });
-    });
+    };
+
+    // A bundled script is deferred, so the document may already be parsed.
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', start);
+    } else {
+      start();
+    }
   })();
 </script>
 

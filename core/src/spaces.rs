@@ -232,12 +232,7 @@ pub struct Oklab {
 
 impl Oklab {
     pub fn new(l: f64, a: f64, b: f64) -> Self {
-        Self {
-            l,
-            a,
-            b,
-            alpha: 1.0,
-        }
+        Self { l, a, b, alpha: 1.0 }
     }
 
     pub fn to_linear_rgb(&self) -> LinearRgb {

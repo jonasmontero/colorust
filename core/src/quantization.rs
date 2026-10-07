@@ -59,31 +59,39 @@ pub fn quantize_image_oklab(
         return Vec::new();
     }
 
-    let target_k = k.min(points.len());
-    let mut centroids: Vec<LabPoint> = Vec::with_capacity(target_k);
-    centroids.push(points[0]);
+    let requested_k = k.min(points.len());
+    let mut centroids: Vec<LabPoint> = Vec::with_capacity(requested_k);
 
-    while centroids.len() < target_k {
-        let mut max_d = -1.0;
-        let mut best_pt = points[0];
-        for p in &points {
-            let mut min_d = f64::MAX;
-            for c in &centroids {
-                let d = p.dist_sq(c);
-                if d < min_d {
-                    min_d = d;
-                }
-            }
-            if min_d > max_d {
-                max_d = min_d;
-                best_pt = *p;
+    // Farthest-point seeding: the first centroid is the first pixel, and each
+    // next one is the pixel farthest from every centroid chosen so far. It is
+    // the deterministic form of k-means++ and needs no random source.
+    //
+    // Sampling at a fixed interval, which is what this did before, put every
+    // centroid inside the same colour whenever one colour filled the start of
+    // the image: eighty blue pixels followed by twenty yellow ones seeded both
+    // centroids in the blue, left the second cluster empty, and returned one
+    // colour for a request of two.
+    centroids.push(points[0]);
+    while centroids.len() < requested_k {
+        let mut best_idx = 0;
+        let mut best_dist = -1.0;
+        for (idx, p) in points.iter().enumerate() {
+            let nearest = centroids
+                .iter()
+                .map(|c| p.dist_sq(c))
+                .fold(f64::MAX, f64::min);
+            if nearest > best_dist {
+                best_dist = nearest;
+                best_idx = idx;
             }
         }
-        if max_d <= 1e-6 {
+        if best_dist <= 0.0 {
             break;
         }
-        centroids.push(best_pt);
+        centroids.push(points[best_idx]);
     }
+
+    let target_k = centroids.len();
 
     let mut assignments: Vec<usize> = vec![0; points.len()];
 

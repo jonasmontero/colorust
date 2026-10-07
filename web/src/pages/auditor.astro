@@ -13,14 +13,7 @@ import '../styles/global.css';
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script is:inline>
-    (function() {
-      try {
-        const theme = localStorage.getItem('colorust-app-theme');
-        if (theme) document.documentElement.setAttribute('data-theme', theme);
-      } catch {}
-    })();
-  </script>
+  <script is:inline src={`${import.meta.env.BASE_URL.replace(/\/*$/, "/")}theme-boot.js`}></script>
 </head>
 <body>
   <Header />
@@ -143,7 +136,11 @@ import '../styles/global.css';
   </main>
 
   <script>
-    import { auditContrastHex, auditCvdContrast, CvdType } from '../../../wasm/src/index';
+    import { auditContrastHex, auditCvdContrast, CvdType, initColorustWasm } from '../../../wasm/src/index';
+
+    // Runs the Rust engine when its WebAssembly build is served beside the page,
+    // and the TypeScript port when it is not.
+    await initColorustWasm(`${import.meta.env.BASE_URL.replace(/\/*$/, "/")}wasm/`);
 
     const fgInput = document.getElementById('fg-input') as HTMLInputElement;
     const bgInput = document.getElementById('bg-input') as HTMLInputElement;

@@ -3,12 +3,12 @@ use colored::*;
 use colorust_core::{
     apca_contrast, audit_cvd_contrast, generate_harmony, is_in_gamut,
     map_to_gamut_binary_search, relative_luminance, wcag21_contrast, CvdType,
-    ExportFormat, HarmonyMode, Oklch, Rgb, TargetGamut, TokenExporter,
+    DesignSystemTokens, HarmonyMode, Rgb, TargetGamut, TokenExporter,
 };
 
 #[derive(Parser)]
 #[command(name = "colorust")]
-#[command(about = "Colorust Suite — Perceptual Color Science & Accessibility Contrast Engine", long_about = None)]
+#[command(about = "Colorust Suite: perceptual color science and accessibility contrast engine", long_about = None)]
 #[command(version = "1.0.0")]
 struct Cli {
     #[command(subcommand)]
@@ -34,7 +34,7 @@ enum Commands {
     Tokens {
         #[arg(help = "Brand seed hex color, e.g. #3B82F6")]
         seed: String,
-        #[arg(short, long, default_value = "css", help = "css, tailwind-v3, tailwind-v4, figma, style-dictionary, swiftui, android")]
+        #[arg(short, long, default_value = "css", help = "css, scss, tailwind-v3, tailwind-v4, figma-tokens, style-dictionary, swift, android-xml")]
         format: String,
     },
     Gamut {
@@ -206,7 +206,7 @@ fn main() {
                 }
             };
 
-            let tokens = match colorust_core::generate_design_tokens(&seed) {
+            let tokens = match DesignSystemTokens::from_seed_hex(&seed) {
                 Some(t) => t,
                 None => {
                     eprintln!("{} Invalid seed hex: {}", "Error:".red().bold(), seed);

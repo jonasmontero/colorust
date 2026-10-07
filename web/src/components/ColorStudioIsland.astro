@@ -805,7 +805,12 @@
     rgbToHex,
     simulateCvd,
     CvdType,
+    initColorustWasm,
   } from '../../../wasm/src/index';
+
+  // Runs the Rust engine when its WebAssembly build is served beside the page,
+  // and the TypeScript port when it is not.
+  await initColorustWasm(`${import.meta.env.BASE_URL.replace(/\/*$/, "/")}wasm/`);
 
   interface PaletteItem {
     id: string;
