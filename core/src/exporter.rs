@@ -15,6 +15,20 @@ pub enum ExportFormat {
 pub struct TokenExporter;
 
 impl TokenExporter {
+    pub fn parse_format(s: &str) -> Option<ExportFormat> {
+        match s.to_lowercase().replace('_', "-").as_str() {
+            "css" => Some(ExportFormat::Css),
+            "scss" => Some(ExportFormat::Scss),
+            "tailwind-v3" | "tailwind3" | "tw3" => Some(ExportFormat::TailwindV3),
+            "tailwind-v4" | "tailwind4" | "tw4" => Some(ExportFormat::TailwindV4),
+            "figma" | "figma-tokens" | "dtcg" => Some(ExportFormat::FigmaTokens),
+            "style-dictionary" | "sd" => Some(ExportFormat::StyleDictionary),
+            "swift" | "swiftui" => Some(ExportFormat::Swift),
+            "android" | "android-xml" | "xml" => Some(ExportFormat::AndroidXml),
+            _ => None,
+        }
+    }
+
     pub fn export_css(tokens: &DesignSystemTokens) -> String {
         let mut out = String::new();
         out.push_str(":root {\n");

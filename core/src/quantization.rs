@@ -61,10 +61,28 @@ pub fn quantize_image_oklab(
 
     let target_k = k.min(points.len());
     let mut centroids: Vec<LabPoint> = Vec::with_capacity(target_k);
+    centroids.push(points[0]);
 
-    let step = points.len() / target_k;
-    for i in 0..target_k {
-        centroids.push(points[i * step]);
+    while centroids.len() < target_k {
+        let mut max_d = -1.0;
+        let mut best_pt = points[0];
+        for p in &points {
+            let mut min_d = f64::MAX;
+            for c in &centroids {
+                let d = p.dist_sq(c);
+                if d < min_d {
+                    min_d = d;
+                }
+            }
+            if min_d > max_d {
+                max_d = min_d;
+                best_pt = *p;
+            }
+        }
+        if max_d <= 1e-6 {
+            break;
+        }
+        centroids.push(best_pt);
     }
 
     let mut assignments: Vec<usize> = vec![0; points.len()];

@@ -206,13 +206,14 @@ fn main() {
                 }
             };
 
-            let output = match TokenExporter::export(&seed, exp_fmt) {
-                Some(out) => out,
+            let tokens = match colorust_core::generate_design_tokens(&seed) {
+                Some(t) => t,
                 None => {
-                    eprintln!("{} Failed to generate tokens for hex: {}", "Error:".red().bold(), seed);
+                    eprintln!("{} Invalid seed hex: {}", "Error:".red().bold(), seed);
                     std::process::exit(1);
                 }
             };
+            let output = TokenExporter::export(&tokens, exp_fmt);
 
             println!("{}", output);
         }

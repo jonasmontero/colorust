@@ -9,7 +9,7 @@ import '../styles/global.css';
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Colorust Auditor | WCAG 2.1 & WCAG 3.0 APCA Contrast Auditor</title>
-  <meta name="description" content="Auditor for WCAG 2.1, WCAG 3.0 APCA, and CIEDE2000 color difference." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -132,10 +132,10 @@ import '../styles/global.css';
     <div class="glass-panel cvd-auditor-panel">
       <div class="card-header">
         <div>
-          <h2 class="card-title">Simulação de Daltonismo & Degradação de Contraste (CVD)</h2>
-          <p class="card-subtitle">Auditoria das razões de contraste quando texto e fundo são percebidos sob deficiências de fotorreceptores cônicos</p>
+          <h2 class="card-title">Color Vision Deficiency (CVD) Simulation & Contrast Degradation</h2>
+          <p class="card-subtitle">Audit of contrast ratios when text and background are perceived under cone photoreceptor deficiencies</p>
         </div>
-        <span class="badge badge-neutral">Modelo Machado (2009)</span>
+        <span class="badge badge-neutral">Machado (2009) Model</span>
       </div>
 
       <div class="cvd-audit-cards-grid" id="cvd-audit-cards-grid"></div>
@@ -202,10 +202,10 @@ import '../styles/global.css';
       if (cvdAuditCardsGrid) {
         cvdAuditCardsGrid.innerHTML = '';
         const cvdList: { type: CvdType; name: string; desc: string; pop: string }[] = [
-          { type: 'protanopia', name: 'Protanopia', desc: 'Perda do cone L (vermelho)', pop: '1.0% dos homens' },
-          { type: 'deuteranopia', name: 'Deuteranopia', desc: 'Perda do cone M (verde)', pop: '5.0% dos homens' },
-          { type: 'tritanopia', name: 'Tritanopia', desc: 'Perda do cone S (azul)', pop: '<0.01% da população' },
-          { type: 'achromatopsia', name: 'Acromatopsia', desc: 'Monocromacia total (luminância)', pop: '0.003% da população' },
+          { type: 'protanopia', name: 'Protanopia', desc: 'L-cone deficiency (red)', pop: '1.0% of males' },
+          { type: 'deuteranopia', name: 'Deuteranopia', desc: 'M-cone deficiency (green)', pop: '5.0% of males' },
+          { type: 'tritanopia', name: 'Tritanopia', desc: 'S-cone deficiency (blue)', pop: '<0.01% of population' },
+          { type: 'achromatopsia', name: 'Achromatopsia', desc: 'Total monochromacy (luminance)', pop: '0.003% of population' },
         ];
 
         cvdList.forEach((cvd) => {
@@ -226,17 +226,17 @@ import '../styles/global.css';
             </div>
 
             <div class="cvd-sample-box" style="background-color: ${cvdRes.simulated_bg}; color: ${cvdRes.simulated_fg}">
-              <div class="cvd-sample-head">Aa Texto Simulado</div>
-              <div class="cvd-sample-body">Legibilidade perceptual sob ${cvd.name}.</div>
+              <div class="cvd-sample-head">Aa Simulated Text</div>
+              <div class="cvd-sample-body">Perceptual readability under ${cvd.name}.</div>
             </div>
 
             <div class="cvd-metrics-row">
               <div class="cvd-metric-box">
-                <span class="cvd-m-label">Simulado</span>
+                <span class="cvd-m-label">Simulated</span>
                 <span class="cvd-m-val">${cvdRes.simulated_fg} / ${cvdRes.simulated_bg}</span>
               </div>
               <div class="cvd-metric-box">
-                <span class="cvd-m-label">Razão WCAG</span>
+                <span class="cvd-m-label">WCAG Ratio</span>
                 <span class="cvd-m-val">${cvdRes.wcag.ratio.toFixed(2)}:1</span>
               </div>
               <div class="cvd-metric-box">

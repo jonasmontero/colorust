@@ -1,5 +1,7 @@
 # Rust
-/target/
+target/
+core/target/
+
 **/*.rs.bk
 Cargo.lock
 

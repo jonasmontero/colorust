@@ -40,8 +40,13 @@ pub fn perceptual_distance(hex1: &str, hex2: &str) -> Option<f64> {
     Some(ciede2000(&lab1, &lab2))
 }
 
+pub fn generate_design_tokens(seed_hex: &str) -> Option<DesignSystemTokens> {
+    DesignSystemTokens::from_seed_hex(seed_hex)
+}
+
 pub fn audit_contrast_hex(fg_hex: &str, bg_hex: &str) -> Option<(WcagVerdict, ApcaVerdict)> {
     let fg = Rgb::from_hex(fg_hex)?;
     let bg = Rgb::from_hex(bg_hex)?;
     Some((wcag21_contrast(&fg, &bg), apca_contrast(&fg, &bg)))
 }
+

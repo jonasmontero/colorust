@@ -9,8 +9,9 @@ import '../styles/global.css';
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Colorust Studio | Perceptual OKLCH Palette Generator & WCAG/APCA Auditor</title>
-  <meta name="description" content="Ultra-fast perceptual color science suite, OKLCH palette generator, WCAG 2.1 & WCAG 3.0 APCA contrast auditor, and multi-format design token exporter." />
+  <title>Colorust Studio | OKLCH Palette Generator and WCAG/APCA Contrast Auditor</title>
+  <meta name="description" content="Perceptual color science suite, OKLCH palette generator, WCAG 2.1 and WCAG 3.0 APCA contrast auditor, and multi-format design token exporter." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -29,14 +30,13 @@ import '../styles/global.css';
   <main class="container">
     <section class="hero-section">
       <div class="hero-badge">
-        <span class="badge-dot"></span>
         Perceptual Color Science Engine
       </div>
       <h1 class="hero-title">
-        Next-Gen Palette Studio & <span class="gradient-text">Accessibility Auditor</span>
+        Perceptual Palette Studio & <span class="gradient-text">Accessibility Auditor</span>
       </h1>
       <p class="hero-desc">
-        Engineered with OKLCH uniform color space, CIEDE2000 perceptual delta, and WCAG 3.0 APCA modern readability algorithms. Derive production-ready design tokens in seconds.
+        Engineered with OKLCH uniform color space, CIEDE2000 perceptual delta, and WCAG 3.0 APCA readability algorithms. Derive production-ready design tokens in seconds.
       </p>
     </section>
 
@@ -45,7 +45,7 @@ import '../styles/global.css';
 
   <footer class="studio-footer">
     <div class="container footer-container">
-      <p>© 2026 Colorust Suite. Clean-room engineered for high-performance color science.</p>
+      <p>© 2026 Colorust. Clean-room engineered for color science.</p>
       <div class="footer-links">
         <a href="https://www.w3.org/WAI/GL/task-forces/silver/wiki/Visual_Contrast_Subgroup" target="_blank" rel="noopener">APCA W3C Silver</a>
         <a href="https://bottosson.github.io/posts/oklab/" target="_blank" rel="noopener">OKLab Color Space</a>
@@ -66,7 +66,6 @@ import '../styles/global.css';
   .hero-badge {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
     background: color-mix(in srgb, var(--brand-primary, #3B82F6) 10%, transparent);
     border: 1px solid color-mix(in srgb, var(--brand-primary, #3B82F6) 30%, transparent);
     padding: 6px 14px;
@@ -75,13 +74,6 @@ import '../styles/global.css';
     font-weight: 600;
     color: var(--brand-light, #60A5FA);
     margin-bottom: 20px;
-  }
-
-  .badge-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--brand-light, #60A5FA);
   }
 
   .hero-title {
