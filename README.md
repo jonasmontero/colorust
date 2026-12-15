@@ -5,6 +5,8 @@ auditor. The color science is written in **Rust**, with a matching **TypeScript*
 port for the browser, an **Astro** studio on top of it, and a **Bun/Playwright**
 crawler that audits live pages.
 
+**Live demo: [jonasmontero.com/colorust](https://jonasmontero.com/colorust)**
+
 ---
 
 ## Architecture Overview
