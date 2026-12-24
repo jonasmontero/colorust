@@ -95,21 +95,21 @@ import '../styles/global.css';
           <div class="metric-column">
             <div class="column-header">
               <span class="column-name">APCA (WCAG 3.0)</span>
-              <span class="column-badge" id="apca-overall-badge">BODY PASS</span>
+              <span class="column-badge" id="apca-overall-badge">FAIL</span>
             </div>
-            <div class="huge-metric" id="apca-lc-val">+84.5 Lc</div>
+            <div class="huge-metric" id="apca-lc-val">-37.5 Lc</div>
             <div class="criteria-list">
               <div class="criteria-row">
                 <span>Body Content (|Lc| ≥ 75)</span>
-                <span class="badge badge-pass" id="badge-apca-body">PASS</span>
+                <span class="badge badge-fail" id="badge-apca-body">FAIL</span>
               </div>
               <div class="criteria-row">
                 <span>Fluent Text (|Lc| ≥ 60)</span>
-                <span class="badge badge-pass" id="badge-apca-fluent">PASS</span>
+                <span class="badge badge-fail" id="badge-apca-fluent">FAIL</span>
               </div>
               <div class="criteria-row">
                 <span>Large Text (|Lc| ≥ 45)</span>
-                <span class="badge badge-pass" id="badge-apca-large">PASS</span>
+                <span class="badge badge-fail" id="badge-apca-large">FAIL</span>
               </div>
               <div class="criteria-row">
                 <span>Non-Text UI Elements (|Lc| ≥ 15)</span>
@@ -128,7 +128,7 @@ import '../styles/global.css';
           <h2 class="card-title">Color Vision Deficiency (CVD) Simulation & Contrast Degradation</h2>
           <p class="card-subtitle">Audit of contrast ratios when text and background are perceived under cone photoreceptor deficiencies</p>
         </div>
-        <span class="badge badge-neutral">Machado (2009) Model</span>
+        <span class="badge badge-neutral">Machado 2009 / Brettel 1997</span>
       </div>
 
       <div class="cvd-audit-cards-grid" id="cvd-audit-cards-grid"></div>
@@ -153,6 +153,9 @@ import '../styles/global.css';
 
     const wcagRatioVal = document.getElementById('wcag-ratio-val') as HTMLElement;
     const apcaLcVal = document.getElementById('apca-lc-val') as HTMLElement;
+
+    const wcagOverallBadge = document.getElementById('wcag-overall-badge') as HTMLElement;
+    const apcaOverallBadge = document.getElementById('apca-overall-badge') as HTMLElement;
 
     const badgeWcagNormalAa = document.getElementById('badge-wcag-normal-aa') as HTMLElement;
     const badgeWcagLargeAa = document.getElementById('badge-wcag-large-aa') as HTMLElement;
@@ -184,6 +187,22 @@ import '../styles/global.css';
         el.className = `badge ${pass ? 'badge-pass' : 'badge-fail'}`;
         el.textContent = pass ? 'PASS' : 'FAIL';
       };
+
+      const updateOverall = (el: HTMLElement, pass: boolean, label: string) => {
+        el.className = `column-badge ${pass ? 'badge-pass' : 'badge-fail'}`;
+        el.textContent = pass ? label : 'FAIL';
+      };
+
+      updateOverall(
+        wcagOverallBadge,
+        result.wcag.normal_aa,
+        result.wcag.normal_aaa ? 'AAA PASS' : 'AA PASS',
+      );
+      updateOverall(
+        apcaOverallBadge,
+        result.apca.fluent_text,
+        result.apca.body_text ? 'BODY PASS' : 'FLUENT PASS',
+      );
 
       updateBadge(badgeWcagNormalAa, result.wcag.normal_aa);
       updateBadge(badgeWcagLargeAa, result.wcag.large_aa);
@@ -388,6 +407,11 @@ import '../styles/global.css';
       border-radius: var(--radius-sm);
       background: color-mix(in srgb, var(--color-success) 20%, transparent);
       color: var(--color-success);
+    }
+
+    .column-badge.badge-fail {
+      background: color-mix(in srgb, var(--color-danger) 20%, transparent);
+      color: var(--color-danger);
     }
 
     .huge-metric {

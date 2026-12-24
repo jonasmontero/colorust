@@ -708,7 +708,7 @@
               <span class="column-name">APCA (WCAG 3.0)</span>
               <span class="column-badge" id="apca-overall-badge">BODY PASS</span>
             </div>
-            <div class="huge-metric" id="apca-lc-val">+38.3 Lc</div>
+            <div class="huge-metric" id="apca-lc-val">-37.5 Lc</div>
             <div class="criteria-list">
               <div class="criteria-row">
                 <span>Body Content (|Lc| ≥ 75)</span>
@@ -732,14 +732,14 @@
       </div>
     </div>
 
-    <!-- CVD Contrast Degradation Sub-Panel (Machado 2009 Model) -->
+    <!-- CVD Contrast Degradation Sub-Panel (Machado 2009 / Brettel 1997) -->
     <div class="cvd-simulation-subpanel">
       <div class="card-header sub-header">
         <div>
           <h3 class="card-title">Color Vision Deficiency (CVD) Simulation & Contrast Degradation</h3>
           <p class="card-subtitle">Audit of contrast ratios when text and background are perceived under cone photoreceptor deficiencies</p>
         </div>
-        <span class="badge badge-neutral">Machado (2009) Model</span>
+        <span class="badge badge-neutral">Machado 2009 / Brettel 1997</span>
       </div>
 
       <div class="cvd-audit-cards-grid" id="cvd-audit-cards-grid"></div>
@@ -2125,7 +2125,7 @@
       }
     }
 
-    // CVD Contrast Simulation (Machado 2009 Model)
+    // CVD Contrast Simulation (Machado 2009 / Brettel 1997)
     if (cvdAuditCardsGrid) {
       cvdAuditCardsGrid.innerHTML = '';
       const cvdList: { type: CvdType; name: string; desc: string }[] = [
