@@ -44,6 +44,11 @@ pub fn wcag21_contrast(fg: &Rgb, bg: &Rgb) -> WcagVerdict {
     }
 }
 
+/// APCA lightness contrast, 0.0.98G-4g constants (apca-w3 0.1.9).
+///
+/// `lc` is positive for dark text on a light ground and negative for light text
+/// on a dark one. Polarity matters: swapping the two colours is not a sign flip.
+/// https://github.com/Myndex/SAPC-APCA
 pub fn apca_contrast(text: &Rgb, background: &Rgb) -> ApcaVerdict {
     let y_txt = apca_y(text);
     let y_bg = apca_y(background);
@@ -62,14 +67,17 @@ pub fn apca_contrast(text: &Rgb, background: &Rgb) -> ApcaVerdict {
     }
 
     let is_dark_on_light = y_bg > y_txt;
-    let lc = if is_dark_on_light {
-        let s_txt = y_txt.powf(0.56);
-        let s_bg = y_bg.powf(0.65);
-        -(s_bg - s_txt) * 1.141445 * 100.0
+    let sapc = if is_dark_on_light {
+        (y_bg.powf(0.56) - y_txt.powf(0.57)) * 1.14
     } else {
-        let s_txt = y_txt.powf(0.62);
-        let s_bg = y_bg.powf(0.57);
-        (s_txt - s_bg) * 1.141445 * 100.0
+        (y_bg.powf(0.65) - y_txt.powf(0.62)) * 1.14
+    };
+    // Below the clip the formula reports no contrast; above it, the offset is
+    // taken off whichever way the sign points.
+    let lc = if sapc.abs() < 0.1 {
+        0.0
+    } else {
+        (sapc - 0.027 * sapc.signum()) * 100.0
     };
 
     let abs_lc = lc.abs();

@@ -110,7 +110,7 @@ test("design system tokens", () => {
 test("colour vision deficiency simulation", () => {
   for (const hex of HEXES) {
     for (const cvd of CVDS) {
-      for (const severity of [0.5, 1.0]) {
+      for (const severity of [0.0, 0.3, 0.5, 0.55, 1.0]) {
         const rgb = ts.parseHex(hex);
         agree(
           ts.rgbToHex(ts.simulateCvd(rgb, cvd, severity)),

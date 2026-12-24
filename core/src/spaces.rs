@@ -432,7 +432,7 @@ impl Hsv {
 }
 
 #[inline]
-fn srgb_to_linear(c: f64) -> f64 {
+pub(crate) fn srgb_to_linear(c: f64) -> f64 {
     if c <= 0.04045 {
         c / 12.92
     } else {
@@ -441,7 +441,7 @@ fn srgb_to_linear(c: f64) -> f64 {
 }
 
 #[inline]
-fn linear_to_srgb(c: f64) -> f64 {
+pub(crate) fn linear_to_srgb(c: f64) -> f64 {
     if c <= 0.0031308 {
         c * 12.92
     } else {

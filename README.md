@@ -138,7 +138,7 @@ Markdown.
 
 ```bash
 cd core
-cargo test          # 29 integration tests
+cargo test          # 30 integration tests
 cargo bench         # Criterion benchmarks
 ```
 
@@ -159,11 +159,15 @@ npm test                 # every function, both engines, same inputs
   and HSV, with conversions in both directions.
 - **Two contrast standards.** WCAG 2.1 relative luminance with the AA (4.5:1),
   large AA (3.0:1) and AAA (7.0:1) gates, and WCAG 3.0 APCA lightness contrast
-  with the polarity-aware exponents and the five Lc thresholds.
+  with the 0.0.98G-4g constants and five Lc thresholds. As in the reference
+  implementation, Lc is positive for dark text on a light ground and negative
+  for light text on a dark one.
 - **Delta E 2000** perceptual color difference.
 - **Color vision deficiency simulation** for protanopia, deuteranopia,
   tritanopia and achromatopsia, with a severity parameter, plus contrast audits
-  under simulated deficiency.
+  under simulated deficiency. Computed in linear light, with the tables of
+  Machado, Oliveira and Fernandes (2009) for protan and deutan and the model of
+  Brettel, Viénot and Mollon (1997) for tritan.
 - **8 harmonic modes:** analogous, complementary, split complementary, triadic,
   tetradic, square, monochromatic and custom polygons.
 - **Gamut handling** for sRGB, Display P3 and Rec. 2020, including cusp finding
@@ -193,7 +197,7 @@ colorust/
 │   │   ├── quantization.rs  k-means in Oklab
 │   │   ├── exporter.rs      the 8 token formats
 │   │   └── bin/colorust.rs  the CLI
-│   ├── tests/               29 integration tests
+│   ├── tests/               30 integration tests
 │   └── benches/             Criterion benchmarks
 ├── wasm/                    WebAssembly bindings and the TypeScript port
 │   ├── src/lib.rs           wasm-bindgen exports

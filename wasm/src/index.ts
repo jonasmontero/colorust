@@ -189,6 +189,10 @@ function apcaY(rgb: RgbColor): number {
   return y;
 }
 
+/**
+ * APCA lightness contrast, 0.0.98G-4g constants (apca-w3 0.1.9). `lc` is
+ * positive for dark text on a light ground, negative for light on dark.
+ */
 export function auditApca(text: RgbColor, background: RgbColor): ApcaVerdict {
   const yTxt = apcaY(text);
   const yBg = apcaY(background);
@@ -207,9 +211,10 @@ export function auditApca(text: RgbColor, background: RgbColor): ApcaVerdict {
   }
 
   const isDarkOnLight = yBg > yTxt;
-  const lc = isDarkOnLight
-    ? -(Math.pow(yBg, 0.65) - Math.pow(yTxt, 0.56)) * 1.141445 * 100.0
-    : (Math.pow(yTxt, 0.62) - Math.pow(yBg, 0.57)) * 1.141445 * 100.0;
+  const sapc = isDarkOnLight
+    ? (Math.pow(yBg, 0.56) - Math.pow(yTxt, 0.57)) * 1.14
+    : (Math.pow(yBg, 0.65) - Math.pow(yTxt, 0.62)) * 1.14;
+  const lc = Math.abs(sapc) < 0.1 ? 0.0 : (sapc - 0.027 * Math.sign(sapc)) * 100.0;
 
   const absLc = Math.abs(lc);
   return {
@@ -349,6 +354,68 @@ export function generateDesignTokens(seedHex: string): DesignSystemTokens | null
   };
 }
 
+type Vec3 = [number, number, number];
+type Matrix = [Vec3, Vec3, Vec3];
+
+// The sources of these tables are cited in core/src/cvd.rs. Machado 2009 for
+// protan and deutan, one matrix per 0.1 of severity; Brettel 1997 for tritan.
+const MACHADO_PROTAN: Matrix[] = [
+  [[1.000000, 0.000000, 0.000000], [0.000000, 1.000000, 0.000000], [0.000000, 0.000000, 1.000000]],
+  [[0.856167, 0.182038, -0.038205], [0.029342, 0.955115, 0.015544], [-0.002880, -0.001563, 1.004443]],
+  [[0.734766, 0.334872, -0.069637], [0.051840, 0.919198, 0.028963], [-0.004928, -0.004209, 1.009137]],
+  [[0.630323, 0.465641, -0.095964], [0.069181, 0.890046, 0.040773], [-0.006308, -0.007724, 1.014032]],
+  [[0.539009, 0.579343, -0.118352], [0.082546, 0.866121, 0.051332], [-0.007136, -0.011959, 1.019095]],
+  [[0.458064, 0.679578, -0.137642], [0.092785, 0.846313, 0.060902], [-0.007494, -0.016807, 1.024301]],
+  [[0.385450, 0.769005, -0.154455], [0.100526, 0.829802, 0.069673], [-0.007442, -0.022190, 1.029632]],
+  [[0.319627, 0.849633, -0.169261], [0.106241, 0.815969, 0.077790], [-0.007025, -0.028051, 1.035076]],
+  [[0.259411, 0.923008, -0.182420], [0.110296, 0.804340, 0.085364], [-0.006276, -0.034346, 1.040622]],
+  [[0.203876, 0.990338, -0.194214], [0.112975, 0.794542, 0.092483], [-0.005222, -0.041043, 1.046265]],
+  [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+];
+
+const MACHADO_DEUTAN: Matrix[] = [
+  [[1.000000, 0.000000, 0.000000], [0.000000, 1.000000, 0.000000], [0.000000, 0.000000, 1.000000]],
+  [[0.866435, 0.177704, -0.044139], [0.049567, 0.939063, 0.011370], [-0.003453, 0.007233, 0.996220]],
+  [[0.760729, 0.319078, -0.079807], [0.090568, 0.889315, 0.020117], [-0.006027, 0.013325, 0.992702]],
+  [[0.675425, 0.433850, -0.109275], [0.125303, 0.847755, 0.026942], [-0.007950, 0.018572, 0.989378]],
+  [[0.605511, 0.528560, -0.134071], [0.155318, 0.812366, 0.032316], [-0.009376, 0.023176, 0.986200]],
+  [[0.547494, 0.607765, -0.155259], [0.181692, 0.781742, 0.036566], [-0.010410, 0.027275, 0.983136]],
+  [[0.498864, 0.674741, -0.173604], [0.205199, 0.754872, 0.039929], [-0.011131, 0.030969, 0.980162]],
+  [[0.457771, 0.731899, -0.189670], [0.226409, 0.731012, 0.042579], [-0.011595, 0.034333, 0.977261]],
+  [[0.422823, 0.781057, -0.203881], [0.245752, 0.709602, 0.044646], [-0.011843, 0.037423, 0.974421]],
+  [[0.392952, 0.823610, -0.216562], [0.263559, 0.690210, 0.046232], [-0.011910, 0.040281, 0.971630]],
+  [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820, 0.042940, 0.968881]],
+];
+
+const BRETTEL_TRITAN: [Matrix, Matrix] = [
+  [[1.01277, 0.13548, -0.14826], [-0.01243, 0.86812, 0.14431], [0.07589, 0.80500, 0.11911]],
+  [[0.93678, 0.18979, -0.12657], [0.06154, 0.81526, 0.12320], [-0.37562, 1.12767, 0.24796]],
+];
+const BRETTEL_TRITAN_PLANE: Vec3 = [0.03901, -0.02788, -0.01113];
+
+function dot(a: Vec3, b: Vec3): number {
+  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+function applyMatrix(m: Matrix, v: Vec3): Vec3 {
+  return [dot(m[0], v), dot(m[1], v), dot(m[2], v)];
+}
+
+function lerp(from: Vec3, to: Vec3, t: number): Vec3 {
+  return [
+    (1.0 - t) * from[0] + t * to[0],
+    (1.0 - t) * from[1] + t * to[1],
+    (1.0 - t) * from[2] + t * to[2],
+  ];
+}
+
+function machado(table: Matrix[], v: Vec3, severity: number): Vec3 {
+  const position = severity * 10.0;
+  const step = Math.min(Math.floor(position), 9);
+  return lerp(applyMatrix(table[step], v), applyMatrix(table[step + 1], v), position - step);
+}
+
+/** Simulates a colour vision deficiency in linear light, severity 0.0 to 1.0. */
 export function simulateCvd(rgb: RgbColor, cvd: CvdType, severity = 1.0): RgbColor {
   if (wasmModule) {
     try {
@@ -362,48 +429,36 @@ export function simulateCvd(rgb: RgbColor, cvd: CvdType, severity = 1.0): RgbCol
     }
   }
   const sev = Math.max(0.0, Math.min(1.0, severity));
-  const r = rgb.r / 255.0;
-  const g = rgb.g / 255.0;
-  const b = rgb.b / 255.0;
+  const lin: Vec3 = [
+    srgbToLinear(rgb.r / 255.0),
+    srgbToLinear(rgb.g / 255.0),
+    srgbToLinear(rgb.b / 255.0),
+  ];
 
-  let simR = r;
-  let simG = g;
-  let simB = b;
-
+  let sim: Vec3 = lin;
   switch (cvd) {
     case 'protanopia':
-      simR = 0.56667 * r + 0.43333 * g;
-      simG = 0.55833 * r + 0.44167 * g;
-      simB = 0.24167 * g + 0.75833 * b;
+      sim = machado(MACHADO_PROTAN, lin, sev);
       break;
     case 'deuteranopia':
-      simR = 0.625 * r + 0.375 * g;
-      simG = 0.700 * r + 0.300 * g;
-      simB = 0.300 * g + 0.700 * b;
+      sim = machado(MACHADO_DEUTAN, lin, sev);
       break;
-    case 'tritanopia':
-      simR = 0.950 * r + 0.050 * g;
-      simG = 0.43333 * g + 0.56667 * b;
-      simB = 0.475 * g + 0.525 * b;
+    case 'tritanopia': {
+      const side = dot(BRETTEL_TRITAN_PLANE, lin) < 0.0 ? 1 : 0;
+      sim = lerp(lin, applyMatrix(BRETTEL_TRITAN[side], lin), sev);
       break;
-    case 'achromatopsia':
-      const y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-      simR = y;
-      simG = y;
-      simB = y;
+    }
+    case 'achromatopsia': {
+      const y = dot([0.2126, 0.7152, 0.0722], lin);
+      sim = lerp(lin, [y, y, y], sev);
       break;
+    }
   }
 
-  const finalR = (1.0 - sev) * r + sev * simR;
-  const finalG = (1.0 - sev) * g + sev * simG;
-  const finalB = (1.0 - sev) * b + sev * simB;
+  const encode = (c: number) =>
+    Math.round(linearToSrgb(Math.max(0.0, Math.min(1.0, c))) * 255.0);
 
-  return {
-    r: Math.round(Math.max(0.0, Math.min(1.0, finalR)) * 255.0),
-    g: Math.round(Math.max(0.0, Math.min(1.0, finalG)) * 255.0),
-    b: Math.round(Math.max(0.0, Math.min(1.0, finalB)) * 255.0),
-    a: rgb.a,
-  };
+  return { r: encode(sim[0]), g: encode(sim[1]), b: encode(sim[2]), a: rgb.a };
 }
 
 export function auditCvdContrast(

@@ -97,9 +97,12 @@ export async function auditUrl(url: string, options: AuditOptions = {}): Promise
         const yBg = apcaY(bg.r, bg.g, bg.b);
         if (Math.abs(yTxt - yBg) < 0.0005) return 0;
         const isDarkOnLight = yBg > yTxt;
-        return isDarkOnLight
-          ? -(Math.pow(yBg, 0.65) - Math.pow(yTxt, 0.56)) * 1.141445 * 100
-          : (Math.pow(yTxt, 0.62) - Math.pow(yBg, 0.57)) * 1.141445 * 100;
+        // APCA 0.0.98G-4g, the same formula as core/src/contrast.rs. It runs
+        // inside the audited page, so it cannot import the shared one.
+        const sapc = isDarkOnLight
+          ? (Math.pow(yBg, 0.56) - Math.pow(yTxt, 0.57)) * 1.14
+          : (Math.pow(yBg, 0.65) - Math.pow(yTxt, 0.62)) * 1.14;
+        return Math.abs(sapc) < 0.1 ? 0 : (sapc - 0.027 * Math.sign(sapc)) * 100;
       }
 
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT);

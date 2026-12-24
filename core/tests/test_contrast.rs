@@ -32,7 +32,7 @@ fn test_apca_polarity_and_levels() {
 
     let apca_dark_on_light = apca_contrast(&dark_text, &light_bg);
     assert!(apca_dark_on_light.is_dark_on_light);
-    assert!(apca_dark_on_light.lc < 0.0);
+    assert!(apca_dark_on_light.lc > 0.0);
     assert!(apca_dark_on_light.body_text);
     assert!(apca_dark_on_light.fluent_text);
 
@@ -41,8 +41,40 @@ fn test_apca_polarity_and_levels() {
 
     let apca_light_on_dark = apca_contrast(&light_text, &dark_bg);
     assert!(!apca_light_on_dark.is_dark_on_light);
-    assert!(apca_light_on_dark.lc > 0.0);
+    assert!(apca_light_on_dark.lc < 0.0);
     assert!(apca_light_on_dark.body_text);
+}
+
+// Expected values follow the constants of APCA 0.0.98G-4g (apca-w3 0.1.9).
+// Dark text on a light ground is positive, light text on a dark one negative.
+#[test]
+fn test_apca_reference_values() {
+    let cases = [
+        ("#888888", "#FFFFFF", 63.056469930209424),
+        ("#FFFFFF", "#888888", -68.54146436644962),
+        ("#000000", "#AAAAAA", 58.146262578561334),
+        ("#AAAAAA", "#000000", -56.24113336839742),
+        ("#112233", "#DDEEFF", 91.66830811481631),
+        ("#DDEEFF", "#112233", -93.06770049484275),
+        ("#112233", "#444444", 8.32326136957393),
+        ("#444444", "#112233", -7.526878460278154),
+        ("#000000", "#FFFFFF", 106.04067321268862),
+        ("#FFFFFF", "#000000", -107.88473318309848),
+        // Too close to tell apart: the formula reports none rather than noise.
+        ("#777777", "#7A7A7A", 0.0),
+        ("#FFFFFF", "#F4F4F4", 0.0),
+    ];
+    for (text, ground, expected) in cases {
+        let lc = apca_contrast(
+            &Rgb::from_hex(text).unwrap(),
+            &Rgb::from_hex(ground).unwrap(),
+        )
+        .lc;
+        assert!(
+            (lc - expected).abs() < 1e-9,
+            "{text} on {ground}: {lc}, expected {expected}"
+        );
+    }
 }
 
 #[test]
